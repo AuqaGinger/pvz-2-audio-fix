@@ -1,1 +1,25 @@
-
+name: Build Dylib
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile arm64 dylib
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path 2>/dev/null || true)
+          if [ -z "$SDK_PATH" ]; then
+            SDK_PATH=$(find /Applications/Xcode* -name "iPhoneOS*.sdk" -maxdepth 4 2>/dev/null | head -n 1)
+          fi
+          echo "Using SDK: $SDK_PATH"
+          clang -arch arm64 -isysroot "$SDK_PATH" -dynamiclib -fobjc-arc \
+            -framework Foundation -framework AVFoundation \
+            -install_name @rpath/PvZ2AudioFix.dylib \
+            PvZ2AudioFix.m -o PvZ2AudioFix.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PvZ2AudioFix
+          path: PvZ2AudioFix.dylib
