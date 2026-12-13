@@ -1,0 +1,17 @@
+name: Build Dylib
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile arm64 dylib
+        run: |
+          xcrun -sdk iphoneos clang -arch arm64 -dynamiclib -fobjc-arc \
+            -framework Foundation -framework AVFoundation \
+            -install_name @rpath/PvZ2AudioFix.dylib \
+            PvZ2AudioFix.m -o PvZ2AudioFix.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PvZ2AudioFix
+          path: PvZ2AudioFix.dylib
